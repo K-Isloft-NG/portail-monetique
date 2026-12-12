@@ -1,6 +1,6 @@
 -- Retirer d'abord le code qui lit ou écrit ces colonnes.
 -- Contrôler la cible et tester sur dev avant tout retour sur production.
--- Refuser toute perte de trace : si une valeur existe, préparer un retour
+-- Ne perdre aucun accord enregistré : si une valeur existe, préparer un retour
 -- distinct avec sauvegarde validée ; ce script n'efface jamais un accord renseigné.
 BEGIN;
 SET LOCAL lock_timeout = '5s';

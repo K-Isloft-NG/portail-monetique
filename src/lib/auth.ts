@@ -29,7 +29,7 @@ function getFallbackHash() {
 }
 
 function blockedResult(state: LockState): AuthResult {
-  // Une attente incohérente ne doit pas devenir une autorisation.
+  // Une durée de blocage incohérente provoque une erreur, jamais une connexion.
   if (!Number.isSafeInteger(state.wait_minutes) || state.wait_minutes < 1) {
     throw new Error("État du blocage indisponible.");
   }
@@ -59,7 +59,7 @@ export async function authenticate(login: unknown, password: unknown): Promise<A
 
   let account: AccountRow | undefined;
   if (validInput) {
-    // L'horloge SQL fournit l'état public sans interpréter une date dans le navigateur.
+    // L'état du blocage est calculé avec l'horloge de la base, pas avec celle du navigateur.
     const rows = await query(
       `SELECT u.id, u.login, u.mot_de_passe_hash, u.est_actif,
               p.libelle AS profile, u.numero_siren AS siren,

@@ -38,7 +38,7 @@ export function getAdminMessage(value: unknown) {
 export function validateAccount(values: AccountValues): AccountErrors {
   const errors: AccountErrors = {};
   if (!/^[0-9]{9}$/.test(values.siren)) errors.siren = "Saisissez exactement 9 chiffres pour le SIREN.";
-  // Composer les accents avant de compter ; trim ne doit pas masquer un contrôle en bord.
+  // Normaliser les accents avant de compter les caractères ; le retrait des espaces ne doit pas cacher un caractère invisible en début ou en fin.
   const name = values.companyName.normalize("NFC").trim();
   if (Array.from(name).length < 1 || Array.from(name).length > 20 || /\p{Cc}/u.test(values.companyName) || !COMPANY_NAME_PATTERN.test(name)) errors.companyName = "Saisissez une raison sociale de 1 à 20 caractères : lettres, chiffres, espaces et ponctuation courante.";
   if (!/^[a-z0-9][a-z0-9._-]{2,49}$/.test(values.login)) errors.login = "Utilisez 3 à 50 minuscules, chiffres, points, tirets ou tirets bas, avec une lettre ou un chiffre au début.";
@@ -55,7 +55,7 @@ export function generateInitialPassword(): string {
   const alphabet = upper + lower + digits;
   const characters = [upper[randomInt(upper.length)], lower[randomInt(lower.length)], digits[randomInt(digits.length)]];
   while (characters.length < 14) characters.push(alphabet[randomInt(alphabet.length)]);
-  // Mélanger les trois classes imposées évite de révéler leur position.
+  // Mélanger les caractères : la majuscule, la minuscule et le chiffre imposés ne sont jamais aux mêmes places.
   for (let i = characters.length - 1; i > 0; i--) {
     const j = randomInt(i + 1);
     [characters[i], characters[j]] = [characters[j], characters[i]];
@@ -65,14 +65,14 @@ export function generateInitialPassword(): string {
 async function accountQuery(text: string, params: unknown[]) {
   try { return await query(text, params); }
   catch (error) {
-    // Lire le code et la contrainte, jamais le message susceptible de contenir des valeurs.
+    // Lire le code d'erreur et le nom de la contrainte, jamais le message, qui peut contenir des valeurs.
     const detail = error as { code?: string; constraint?: string };
     if (detail?.code === "23505" && detail.constraint === "entreprises_pkey") throw new AccountError("siren-exists");
     if (detail?.code === "23505" && detail.constraint === "utilisateurs_login_key") throw new AccountError("login-exists");
     throw new AccountTechnicalError();
   }
 }
-// Revalider et verrouiller l'acteur dans l'écriture couvre une désactivation après la garde.
+// L'écriture revérifie l'administrateur : s'il a été désactivé entre-temps, rien n'est créé.
 const ACTOR_SQL = `SELECT u.id FROM utilisateurs u JOIN profils p ON p.id = u.profil_id
                   WHERE u.id = $1 AND p.libelle = 'admin' AND u.est_actif = TRUE
                   FOR SHARE OF u`;
@@ -110,7 +110,7 @@ export async function createAccount(actorId: number, values: AccountValues) {
   const passwordHash = await hash(initial, 10);
   // Lier les insertions garantit qu'une erreur annule l'entreprise et le compte.
   // Vérifier le profil client avant l'entreprise évite une ligne orpheline.
-  // Tracer l'accord avec l'horloge SQL et l'acteur contrôlé évite des valeurs forgées.
+  // La date de l'accord et l'administrateur viennent du serveur, jamais du formulaire.
   const rows = await accountQuery(
     `WITH actor AS (${ACTOR_SQL}), client_profile AS (
        SELECT id FROM profils WHERE libelle = 'client'

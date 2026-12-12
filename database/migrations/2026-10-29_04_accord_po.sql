@@ -9,7 +9,7 @@ BEGIN
     IF to_regclass('public.utilisateurs') IS NULL THEN
         RAISE EXCEPTION 'Migration impossible : table public.utilisateurs absente';
     END IF;
-    -- Stabiliser la structure entre le contrôle et l'ajout des colonnes.
+    -- Verrouiller la table des comptes entre le contrôle et l'ajout des colonnes.
     LOCK TABLE public.utilisateurs IN ACCESS EXCLUSIVE MODE;
     IF EXISTS (
         SELECT 1 FROM information_schema.columns

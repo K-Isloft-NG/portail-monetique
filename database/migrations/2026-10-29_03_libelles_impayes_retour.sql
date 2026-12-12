@@ -5,7 +5,7 @@ BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '30s';
 
--- Empêcher un changement de dictionnaire pendant les vérifications du retour.
+-- Verrouiller les motifs pendant les vérifications du retour.
 LOCK TABLE motifs_impayes IN ACCESS EXCLUSIVE MODE;
 DO $$
 BEGIN

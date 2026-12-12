@@ -8,7 +8,7 @@ async function readRows(text: string, params: unknown[] = []) {
   try {
     return await query(text, params);
   } catch {
-    // Le message du pilote ne doit pas atteindre les erreurs de rendu du serveur.
+    // Le message d'erreur de la base n'est jamais transmis à la page.
     throw new Error("Lecture des données indisponible.");
   }
 }
