@@ -103,7 +103,7 @@ describe("action de création d'un compte", () => {
   });
   it("limite les actions rendues à l'état et au profil de chaque compte", async () => {
     const base = { numero_siren: "999999990", raison_sociale: "Entreprise fictive", est_actif: true, is_blocked: false, state: "Actif", accord_po_le: null };
-    // Un résultat portant l'id de session couvre aussi la protection défensive du rendu.
+    // Un résultat contenant l'identifiant de session vérifie aussi la protection de l'affichage.
     const accounts = [
       { ...base, id: ADMIN.id, login: "soi-meme", profile: "client", is_blocked: true, state: "Bloqué" },
       { ...base, id: 7, login: "inactif", profile: "client", est_actif: false, state: "Désactivé" },

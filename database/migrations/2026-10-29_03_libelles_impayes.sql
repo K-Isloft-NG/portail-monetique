@@ -6,7 +6,7 @@ BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '30s';
 
--- Garder les mêmes lignes entre le contrôle, la sauvegarde et la modification.
+-- Verrouiller les motifs pour que le contrôle, la sauvegarde et la modification portent sur les mêmes lignes.
 LOCK TABLE motifs_impayes IN ACCESS EXCLUSIVE MODE;
 DO $$
 BEGIN
@@ -24,7 +24,7 @@ BEGIN
         RAISE EXCEPTION 'Migration impossible : un ancien libellé dépasse 20 caractères';
     END IF;
 
-    -- Ne pas réutiliser un instantané dont l'origine n'a pas été contrôlée.
+    -- Ne pas réutiliser une sauvegarde existante dont le contenu n'a pas été vérifié.
     IF to_regclass('sauvegarde_motifs_20261029') IS NOT NULL THEN
         RAISE EXCEPTION 'Migration impossible : sauvegarde_motifs_20261029 existe déjà, contrôler son origine';
     END IF;

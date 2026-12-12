@@ -5,7 +5,7 @@
 -- de développement d'abord, puis production).
 -- Retour arrière : database/rollback.sql
 --
--- Conventions (cadre de projet, section 7.5) : noms de tables au
+-- Conventions de nommage (décision D08) : noms de tables au
 -- pluriel, en minuscules, mots séparés par un tiret bas ; noms de
 -- colonnes en minuscules, sans préfixe de table.
 -- ============================================================
@@ -52,14 +52,14 @@ CREATE TABLE utilisateurs (
                          CHECK (tentatives_echouees >= 0),
     -- Fin du blocage temporaire ; NULL si aucun blocage.
     bloque_jusqua        TIMESTAMPTZ DEFAULT NULL,
-    -- Aucun accord n'est inventé pour les anciens comptes ; les créations le tracent.
+    -- Les comptes créés avant cette colonne restent sans accord ; chaque création l'enregistre.
     accord_po_le         TIMESTAMPTZ DEFAULT NULL,
     cree_par             INTEGER DEFAULT NULL REFERENCES utilisateurs (id),
     est_actif            BOOLEAN NOT NULL DEFAULT TRUE,
     date_creation        TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
--- État révocable des connexions ; aucun cookie ni secret n’est stocké.
+-- État révocable des connexions ; aucun cookie ni secret n'est stocké.
 CREATE TABLE public.sessions (
     id                  UUID PRIMARY KEY,
     utilisateur_id      INTEGER NOT NULL
@@ -80,7 +80,7 @@ CREATE INDEX idx_sessions_expiration
 -- ------------------------------------------------------------
 -- motifs_impayes : table des huit motifs codifiés
 -- Le Product Owner autorise plus de 20 caractères depuis le 28/10/2026.
--- libelle est la seule référence d'affichage ; description reste pour compatibilité.
+-- libelle est le seul texte affiché ; description est conservée pour compatibilité.
 -- ------------------------------------------------------------
 CREATE TABLE motifs_impayes (
     id           SERIAL PRIMARY KEY,

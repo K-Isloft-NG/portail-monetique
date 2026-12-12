@@ -1,6 +1,6 @@
--- Retirer le code dépendant et sécuriser les clés avant ce retour.
--- Une ancienne version sans contrôle SQL ne doit jamais reprendre l'ancienne clé.
--- Vérifier la sauvegarde et la cible ; aucune suppression en cascade générale.
+-- Retirer le code qui utilise les sessions et changer la clé de signature avant ce retour.
+-- L'ancienne version ne contrôle pas les sessions en base : elle ne doit pas accepter les cookies déjà émis.
+-- Vérifier la sauvegarde et la base ciblée ; seule la table sessions est supprimée.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '30s';
