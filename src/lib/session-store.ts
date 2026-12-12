@@ -35,7 +35,7 @@ WHERE target.utilisateur_id = $1
 RETURNING target.id;`, [session.id, session.sessionId, session.profile, session.siren]);
 }
 export async function purgeExpiredSessions() {
-  // Une maintenance en retard ne prolonge aucun accès : la garde contrôle l'expiration.
+  // Même si le nettoyage tarde, une session expirée reste refusée par la garde d'accès.
   try { await query(`-- Borner la maintenance et ne pas attendre une ligne déjà traitée ailleurs.
 WITH old_sessions AS (
     SELECT id FROM public.sessions

@@ -10,7 +10,7 @@ BEGIN
         RAISE EXCEPTION 'Migration impossible : table public.utilisateurs absente';
     END IF;
 
-    -- Stabiliser le schéma du compte pendant la création de sa dépendance.
+    -- Verrouiller la table des comptes pendant la création de la table sessions qui en dépend.
     LOCK TABLE public.utilisateurs IN ACCESS EXCLUSIVE MODE;
 
     IF NOT EXISTS (
